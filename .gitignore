@@ -1,0 +1,14 @@
+# Environments & Secrets
+.env
+.env.local
+.env.*.local
+
+# Backend
+skillwalk-backend/node_modules/
+skillwalk-backend/uploads/
+skillwalk-backend-rust-backup/target/
+
+# Next.js
+skillwalk-frontend/node_modules/
+skillwalk-frontend/.next/
+skillwalk-frontend/out/

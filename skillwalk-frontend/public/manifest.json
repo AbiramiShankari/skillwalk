@@ -1,0 +1,21 @@
+{
+  "name": "SkillWalk",
+  "short_name": "SkillWalk",
+  "description": "Learn Skills. Build Projects. Become Industry-Ready.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#011F6B",
+  "icons": [
+    {
+      "src": "/images/skillwalk-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/skillwalk-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

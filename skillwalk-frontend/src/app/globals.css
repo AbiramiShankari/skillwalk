@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-navy: #011f6b;
+    --brand-yellow: #fcd115;
+    --brand-white: #ffffff;
+    --brand-light: #f4f6fc;
+    --brand-ink: #17233d;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #17233d;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.sw-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-yellow px-5 py-2.5 text-sm font-bold text-brand-navy shadow-sm transition hover:bg-brand-yellow-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.sw-btn-navy {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-navy-light focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.sw-btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand-border bg-white px-4 py-2 text-sm font-semibold text-brand-ink transition hover:border-brand-navy hover:bg-brand-light focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.sw-input {
+  @apply w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted/70 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/15;
+}
+
+.sw-label {
+  @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted;
+}

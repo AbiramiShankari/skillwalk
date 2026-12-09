@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skillwalk_db
+      POSTGRES_USER: skillwalk
+      POSTGRES_PASSWORD: skillwalk_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillwalk -d skillwalk_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./skillwalk-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      DATABASE_URL: postgres://skillwalk:skillwalk_secret@postgres:5432/skillwalk_db
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-this-access-secret-to-at-least-64-characters-long-in-prod}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-refresh-secret-to-at-least-64-characters-long-in-prod}
+      COOKIE_SECURE: "false"
+      ALLOWED_ORIGINS: http://localhost:3000
+      FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate
+      FRONTEND_REVALIDATE_SECRET: ${REVALIDATE_SECRET:-skillwalk-revalidate-secret}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@skillwalk.com}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-ChangeMe!Skillwalk2026}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+
+  frontend:
+    build:
+      context: ./skillwalk-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_API_URL: http://backend:8080
+      NEXT_PUBLIC_API_URL: /api/v1
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-skillwalk-revalidate-secret}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads_data:
