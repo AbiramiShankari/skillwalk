@@ -12,6 +12,7 @@ const pool = mysql.createPool({
   queueLimit: 0,
   decimalNumbers: true,
   timezone: 'Z',
+  allowPublicKeyRetrieval: true,
 });
 
 async function query(sql, params = []) {
