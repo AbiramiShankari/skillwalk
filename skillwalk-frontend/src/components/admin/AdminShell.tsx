@@ -85,25 +85,43 @@ export function AdminShell({
         <SkillwalkLogo variant="dark" showTagline href="/admin/dashboard" />
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin Sidebar">
-        {visibleNav.map((item) => {
-          const active =
-            pathname === item.href ||
-            (item.href !== "/admin/dashboard" && pathname?.startsWith(item.href));
+      <nav className="sw-sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Admin Sidebar">
+        {[
+          { title: "Overview", hrefs: ["/admin/dashboard"] },
+          { title: "Academic Management", hrefs: ["/admin/courses", "/admin/batches", "/admin/curriculum", "/admin/trainers"] },
+          { title: "Student Management", hrefs: ["/admin/students", "/admin/enquiries"] },
+          { title: "Website Management", hrefs: ["/admin/website", "/admin/testimonials"] },
+          { title: "Analytics", hrefs: ["/admin/reports"] },
+          { title: "Administration", hrefs: ["/admin/users", "/admin/settings"] },
+        ].map((group) => {
+          const groupItems = visibleNav.filter((i) => group.hrefs.includes(i.href));
+          if (groupItems.length === 0) return null;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                active
-                  ? "bg-brand-yellow text-brand-navy font-bold shadow-xs"
-                  : "text-white/80 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
+            <div key={group.title} className="space-y-1">
+              <p className="px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-white/50">
+                {group.title}
+              </p>
+              {groupItems.map((item) => {
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/admin/dashboard" && pathname?.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                      active
+                        ? "bg-brand-yellow text-brand-navy font-bold shadow-xs"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           );
         })}
       </nav>
@@ -120,7 +138,7 @@ export function AdminShell({
   return (
     <div className="flex min-h-screen bg-brand-light text-brand-ink">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
+      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">{sidebarContent}</aside>
 
       {/* Mobile Drawer */}
       {sidebarOpen && (

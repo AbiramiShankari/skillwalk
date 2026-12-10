@@ -92,7 +92,7 @@ export function HomeInteractiveClient({
     );
   };
 
-  const compareItems = courses.filter((c) => compareIds.includes(c.course.id));
+  const compareItems = (courses || []).filter((c) => c?.course?.id && compareIds.includes(c.course.id));
 
   return (
     <MotionConfig reducedMotion="user">

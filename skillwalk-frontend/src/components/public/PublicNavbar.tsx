@@ -60,9 +60,6 @@ export function PublicNavbar({ promo }: { promo?: PromoBannerProps }) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link href="/admin/login" className="text-xs font-bold uppercase tracking-wider text-brand-muted hover:text-brand-navy">
-            Admin Portal
-          </Link>
           <Link href="/courses" className="sw-btn-primary">
             Explore Programs
             <ArrowRight className="h-4 w-4" />
@@ -99,13 +96,6 @@ export function PublicNavbar({ promo }: { promo?: PromoBannerProps }) {
                 className="sw-btn-primary w-full"
               >
                 Explore Programs
-              </Link>
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileOpen(false)}
-                className="sw-btn-outline w-full"
-              >
-                Admin Portal
               </Link>
             </div>
           </div>

@@ -53,6 +53,12 @@ export function CourseEditorForm({ existing }: { existing?: Course }) {
   const { pushToast } = useToast();
   const [categories, setCategories] = useState<CourseCategory[]>([]);
 
+  const [showAddCat, setShowAddCat] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatDesc, setNewCatDesc] = useState("");
+  const [savingCat, setSavingCat] = useState(false);
+  const [catError, setCatError] = useState<string | null>(null);
+
   useEffect(() => {
     adminService
       .listCategories()
@@ -220,7 +226,19 @@ export function CourseEditorForm({ existing }: { existing?: Course }) {
             <input type="text" className="sw-input" {...register("slug")} />
           </div>
           <div>
-            <label className="sw-label">Category</label>
+            <div className="flex items-center justify-between">
+              <label className="sw-label">Category</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setCatError(null);
+                  setShowAddCat((v) => !v);
+                }}
+                className="text-xs font-bold text-brand-navy hover:underline"
+              >
+                + Add Category
+              </button>
+            </div>
             <select className="sw-input" {...register("category_id")}>
               <option value="">Uncategorized</option>
               {categories.map((c) => (
@@ -229,6 +247,71 @@ export function CourseEditorForm({ existing }: { existing?: Course }) {
                 </option>
               ))}
             </select>
+            {showAddCat && (
+              <div className="mt-2 space-y-2 rounded-xl border border-brand-border bg-brand-light p-3">
+                <input
+                  type="text"
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  placeholder="Category Name *"
+                  className="sw-input"
+                />
+                <input
+                  type="text"
+                  value={newCatDesc}
+                  onChange={(e) => setNewCatDesc(e.target.value)}
+                  placeholder="Description (optional)"
+                  className="sw-input"
+                />
+                {catError && <p className="text-xs font-semibold text-rose-600">{catError}</p>}
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddCat(false)}
+                    className="sw-btn-secondary px-3 py-1.5 text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingCat}
+                    onClick={async () => {
+                      const trimmed = newCatName.trim();
+                      if (!trimmed) {
+                        setCatError("Category name is required");
+                        return;
+                      }
+                      if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
+                        setCatError("Category already exists");
+                        return;
+                      }
+                      setSavingCat(true);
+                      setCatError(null);
+                      try {
+                        const res = await adminService.createCategory({
+                          name: trimmed,
+                          description: newCatDesc.trim() || undefined,
+                        });
+                        const created = res.data;
+                        setCategories((prev) => [...prev, created]);
+                        setValue("category_id", created.id);
+                        setNewCatName("");
+                        setNewCatDesc("");
+                        setShowAddCat(false);
+                        pushToast({ type: "success", title: "Category added", description: created.name });
+                      } catch (err) {
+                        setCatError(err instanceof Error ? err.message : "Failed to create category");
+                      } finally {
+                        setSavingCat(false);
+                      }
+                    }}
+                    className="sw-btn-primary px-3 py-1.5 text-xs"
+                  >
+                    {savingCat ? "Saving..." : "Save Category"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <label className="sw-label">Offering Type *</label>

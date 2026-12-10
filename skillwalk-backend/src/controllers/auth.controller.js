@@ -155,7 +155,7 @@ async function logout(req, res, next) {
 }
 
 async function me(req, res) {
-  return ok(res, { user: req.admin });
+  return ok(res, req.admin);
 }
 
 const changePasswordSchema = z.object({
