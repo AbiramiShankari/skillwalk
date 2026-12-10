@@ -49,7 +49,8 @@ describe('SkillWalk Express + MySQL API', () => {
       .set('Cookie', cookies);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.kpis).toBeDefined();
+    expect(res.body.data.total_courses).toBeDefined();
+    expect(Array.isArray(res.body.data.enquiry_funnel)).toBe(true);
   });
 
   it('POST & DELETE /api/v1/admin/categories persists to MySQL', async () => {

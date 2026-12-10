@@ -78,7 +78,17 @@ async function adminListEnquiries(req, res, next) {
       );
     }
 
-    return paginated(res, rows, { page: 1, per_page: rows.length || 20, total: rows.length });
+    const items = rows.map((row) => {
+      const { notes, course_name, batch_code, ...enquiry } = row;
+      return {
+        enquiry,
+        notes: notes || [],
+        course_name: course_name || null,
+        batch_code: batch_code || null,
+      };
+    });
+
+    return paginated(res, items, { page: 1, per_page: items.length || 20, total: items.length });
   } catch (err) {
     next(err);
   }

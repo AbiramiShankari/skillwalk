@@ -47,12 +47,16 @@ async function listPublicTestimonials(req, res, next) {
 async function adminListCmsPages(req, res, next) {
   try {
     const pages = await query('SELECT * FROM cms_pages ORDER BY slug ASC');
+    const result = [];
     for (const p of pages) {
       p.is_published = Boolean(p.is_published);
       const secs = await query('SELECT * FROM cms_sections WHERE page_id = ? ORDER BY sort_order ASC', [p.id]);
-      p.sections = secs.map(formatSection);
+      result.push({
+        page: p,
+        sections: secs.map(formatSection),
+      });
     }
-    return ok(res, pages);
+    return ok(res, result);
   } catch (err) {
     next(err);
   }

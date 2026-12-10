@@ -106,60 +106,7 @@ async function listPublicCourses(req, res, next) {
       [...params, perPage, offset]
     );
 
-    const items = await Promise.all(
-      rows.map(async (row) => {
-        const formattedCourse = formatCourse(row);
-        const upcomingBatches = await query(
-          `SELECT * FROM batches
-           WHERE course_id = ? AND deleted_at IS NULL AND status IN ('upcoming', 'registration_open', 'filling_fast', 'full')
-           ORDER BY start_date ASC`,
-          [row.id]
-        );
-        const formattedBatches = upcomingBatches.map((b) => ({
-          batch: {
-            ...b,
-            days_of_week: parseJsonField(b.days_of_week, []),
-            installment_options: parseJsonField(b.installment_options, []),
-          },
-          pricing: {
-            currency: b.currency || formattedCourse.currency || 'INR',
-            base_price: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            discount_amount: Number(b.discount_amount || 0),
-            discounted_price: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            early_bird_applied: false,
-            coupon_id: null,
-            coupon_code: null,
-            coupon_discount: 0,
-            registration_fee: Number(b.registration_fee ?? formattedCourse.registration_fee ?? 0),
-            tax_rate: Number(b.tax_rate ?? formattedCourse.tax_rate ?? 0),
-            tax_amount: 0,
-            final_payable: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            installment_options: parseJsonField(b.installment_options, []),
-          },
-          trainers: [],
-          schedules: [],
-        }));
-        const pricing = await computePriceBreakdown({
-          course: formattedCourse,
-          batch: formattedBatches[0]?.batch || null,
-        });
-        const totalAvailableSeats = formattedBatches.reduce(
-          (sum, b) => sum + Number(b.batch.available_seats || 0),
-          0
-        );
-        return {
-          course: formattedCourse,
-          category: row.category_id
-            ? { id: row.category_id, name: row.category_name, slug: row.category_slug }
-            : null,
-          pricing,
-          upcoming_batches: formattedBatches,
-          total_available_seats: totalAvailableSeats,
-        };
-      })
-    );
-
-    return paginated(res, items, {
+    return paginated(res, rows.map(formatCourse), {
       page: pageNum,
       per_page: perPage,
       total,
@@ -309,60 +256,7 @@ async function adminListCourses(req, res, next) {
       [...params, perPage, offset]
     );
 
-    const items = await Promise.all(
-      rows.map(async (row) => {
-        const formattedCourse = formatCourse(row);
-        const upcomingBatches = await query(
-          `SELECT * FROM batches
-           WHERE course_id = ? AND deleted_at IS NULL AND status IN ('upcoming', 'registration_open', 'filling_fast', 'full')
-           ORDER BY start_date ASC`,
-          [row.id]
-        );
-        const formattedBatches = upcomingBatches.map((b) => ({
-          batch: {
-            ...b,
-            days_of_week: parseJsonField(b.days_of_week, []),
-            installment_options: parseJsonField(b.installment_options, []),
-          },
-          pricing: {
-            currency: b.currency || formattedCourse.currency || 'INR',
-            base_price: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            discount_amount: Number(b.discount_amount || 0),
-            discounted_price: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            early_bird_applied: false,
-            coupon_id: null,
-            coupon_code: null,
-            coupon_discount: 0,
-            registration_fee: Number(b.registration_fee ?? formattedCourse.registration_fee ?? 0),
-            tax_rate: Number(b.tax_rate ?? formattedCourse.tax_rate ?? 0),
-            tax_amount: 0,
-            final_payable: Number(b.batch_fee ?? formattedCourse.standard_price ?? 0),
-            installment_options: parseJsonField(b.installment_options, []),
-          },
-          trainers: [],
-          schedules: [],
-        }));
-        const pricing = await computePriceBreakdown({
-          course: formattedCourse,
-          batch: formattedBatches[0]?.batch || null,
-        });
-        const totalAvailableSeats = formattedBatches.reduce(
-          (sum, b) => sum + Number(b.batch.available_seats || 0),
-          0
-        );
-        return {
-          course: formattedCourse,
-          category: row.category_id
-            ? { id: row.category_id, name: row.category_name, slug: row.category_slug }
-            : null,
-          pricing,
-          upcoming_batches: formattedBatches,
-          total_available_seats: totalAvailableSeats,
-        };
-      })
-    );
-
-    return paginated(res, items, {
+    return paginated(res, rows.map(formatCourse), {
       page: pageNum,
       per_page: perPage,
       total,

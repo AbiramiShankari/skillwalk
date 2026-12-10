@@ -39,7 +39,28 @@ async function listPublicCourseBatches(req, res, next) {
        ORDER BY start_date ASC`,
       [req.params.id]
     );
-    return paginated(res, rows.map(formatBatch), { page: 1, per_page: rows.length || 20, total: rows.length });
+    const items = rows.map((b) => ({
+      batch: formatBatch(b),
+      course_name: b.course_name,
+      pricing: {
+        currency: b.currency || 'INR',
+        base_price: Number(b.batch_fee ?? 0),
+        discount_amount: Number(b.discount_amount || 0),
+        discounted_price: Number(b.batch_fee ?? 0),
+        early_bird_applied: false,
+        coupon_id: null,
+        coupon_code: null,
+        coupon_discount: 0,
+        registration_fee: Number(b.registration_fee ?? 0),
+        tax_rate: Number(b.tax_rate ?? 0),
+        tax_amount: 0,
+        final_payable: Number(b.batch_fee ?? 0),
+        installment_options: [],
+      },
+      trainers: [],
+      schedules: [],
+    }));
+    return paginated(res, items, { page: 1, per_page: items.length || 20, total: items.length });
   } catch (err) {
     next(err);
   }
@@ -70,7 +91,28 @@ async function adminListBatches(req, res, next) {
        ORDER BY b.start_date DESC`,
       params
     );
-    return paginated(res, rows.map(formatBatch), { page: 1, per_page: rows.length || 20, total: rows.length });
+    const items = rows.map((b) => ({
+      batch: formatBatch(b),
+      course_name: b.course_name,
+      pricing: {
+        currency: b.currency || 'INR',
+        base_price: Number(b.batch_fee ?? 0),
+        discount_amount: Number(b.discount_amount || 0),
+        discounted_price: Number(b.batch_fee ?? 0),
+        early_bird_applied: false,
+        coupon_id: null,
+        coupon_code: null,
+        coupon_discount: 0,
+        registration_fee: Number(b.registration_fee ?? 0),
+        tax_rate: Number(b.tax_rate ?? 0),
+        tax_amount: 0,
+        final_payable: Number(b.batch_fee ?? 0),
+        installment_options: [],
+      },
+      trainers: [],
+      schedules: [],
+    }));
+    return paginated(res, items, { page: 1, per_page: items.length || 20, total: items.length });
   } catch (err) {
     next(err);
   }

@@ -41,8 +41,9 @@ async function getPublicCourseCurriculum(req, res, next) {
 
 async function adminGetCourseCurriculum(req, res, next) {
   try {
-    const data = await getCourseCurriculumData(req.params.course_id, false);
-    return ok(res, data);
+    const modules = await getCourseCurriculumData(req.params.course_id, false);
+    const formatted = modules.map(({ lessons, ...mod }) => ({ module: mod, lessons }));
+    return ok(res, formatted);
   } catch (err) {
     next(err);
   }

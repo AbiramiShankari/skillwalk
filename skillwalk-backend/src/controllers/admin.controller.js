@@ -88,15 +88,19 @@ async function adminUpdateUser(req, res, next) {
 async function adminListRoles(req, res, next) {
   try {
     const roles = await query('SELECT * FROM roles ORDER BY name ASC');
+    const result = [];
     for (const r of roles) {
       r.is_system = Boolean(r.is_system);
       const perms = await query(
-        'SELECT permission_id FROM role_permissions WHERE role_id = ?',
+        'SELECT p.* FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?',
         [r.id]
       );
-      r.permission_ids = perms.map((p) => p.permission_id);
+      result.push({
+        role: r,
+        permissions: perms,
+      });
     }
-    return ok(res, roles);
+    return ok(res, result);
   } catch (err) {
     next(err);
   }

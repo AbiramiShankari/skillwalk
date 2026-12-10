@@ -36,7 +36,8 @@ export function formatTime(value?: string | null): string {
   return `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
-export function humanizeEnum(value: string): string {
+export function humanizeEnum(value?: string | null): string {
+  if (!value) return "";
   return value
     .replace(/_/g, " ")
     .replace(/\b\w/g, (ch) => ch.toUpperCase());

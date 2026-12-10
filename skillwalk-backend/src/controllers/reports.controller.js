@@ -6,26 +6,72 @@ const { ok } = require('../utils/response');
 
 async function getDashboardOverview(req, res, next) {
   try {
-    const courses = await queryOne("SELECT COUNT(*) AS cnt FROM courses WHERE deleted_at IS NULL AND status = 'published'");
-    const batches = await queryOne("SELECT COUNT(*) AS cnt FROM batches WHERE deleted_at IS NULL AND status IN ('upcoming','registration_open','filling_fast','ongoing')");
-    const students = await queryOne('SELECT COUNT(*) AS cnt FROM students WHERE deleted_at IS NULL');
-    const enquiries = await queryOne("SELECT COUNT(*) AS cnt FROM enquiries WHERE deleted_at IS NULL AND lead_status = 'new'");
+    const totalCourses = await queryOne('SELECT COUNT(*) AS cnt FROM courses WHERE deleted_at IS NULL');
+    const pubCourses = await queryOne("SELECT COUNT(*) AS cnt FROM courses WHERE deleted_at IS NULL AND status = 'published'");
+    const activeBatches = await queryOne("SELECT COUNT(*) AS cnt FROM batches WHERE deleted_at IS NULL AND status IN ('upcoming','registration_open','filling_fast','ongoing')");
+    const upcomingBatchesCount = await queryOne('SELECT COUNT(*) AS cnt FROM batches WHERE deleted_at IS NULL AND start_date >= CURDATE()');
+    const totalEnquiries = await queryOne('SELECT COUNT(*) AS cnt FROM enquiries WHERE deleted_at IS NULL');
+    const newEnquiries = await queryOne("SELECT COUNT(*) AS cnt FROM enquiries WHERE deleted_at IS NULL AND lead_status = 'new'");
+    const totalStudents = await queryOne('SELECT COUNT(*) AS cnt FROM students WHERE deleted_at IS NULL');
+    const activeEnrolments = await queryOne("SELECT COUNT(*) AS cnt FROM enrolments WHERE deleted_at IS NULL AND status = 'confirmed'");
     const revenue = await queryOne("SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE status = 'completed'");
-    const upcomingBatches = await query(
-      `SELECT b.*, c.name AS course_name FROM batches b JOIN courses c ON c.id = b.course_id
-       WHERE b.deleted_at IS NULL AND b.start_date >= CURDATE() ORDER BY b.start_date ASC LIMIT 5`
+    const pendingBalance = await queryOne("SELECT COALESCE(SUM(total_payable - amount_paid), 0) AS total FROM enrolments WHERE deleted_at IS NULL AND payment_status IN ('pending', 'partial')");
+
+    const recentEnquiries = await query(
+      `SELECT e.id, e.student_name, e.email, e.phone, e.audience_type, e.lead_status, e.created_at, c.name AS course_name
+       FROM enquiries e
+       LEFT JOIN courses c ON c.id = e.interested_course_id
+       WHERE e.deleted_at IS NULL
+       ORDER BY e.created_at DESC
+       LIMIT 5`
+    );
+
+    const upcomingBatchStarts = await query(
+      `SELECT b.id, b.name, b.batch_code, c.name AS course_name, b.start_date, b.max_capacity, b.available_seats, b.status
+       FROM batches b
+       JOIN courses c ON c.id = b.course_id
+       WHERE b.deleted_at IS NULL AND b.start_date >= CURDATE()
+       ORDER BY b.start_date ASC
+       LIMIT 6`
+    );
+
+    const enquiryFunnel = await query(
+      `SELECT lead_status AS status, COUNT(*) AS count
+       FROM enquiries
+       WHERE deleted_at IS NULL
+       GROUP BY lead_status`
+    );
+
+    const admissionStats = await query(
+      `SELECT DATE_FORMAT(enrolled_at, '%Y-%m') AS month, COUNT(*) AS enrolments
+       FROM enrolments
+       WHERE deleted_at IS NULL AND status = 'confirmed'
+       GROUP BY DATE_FORMAT(enrolled_at, '%Y-%m')
+       ORDER BY month ASC
+       LIMIT 6`
     );
 
     return ok(res, {
-      kpis: {
-        published_courses: Number(courses?.cnt || 0),
-        active_batches: Number(batches?.cnt || 0),
-        total_students: Number(students?.cnt || 0),
-        new_enquiries: Number(enquiries?.cnt || 0),
-        total_revenue: Number(revenue?.total || 0),
-      },
-      admission_stats: [],
-      upcoming_batches: upcomingBatches,
+      total_courses: Number(totalCourses?.cnt || 0),
+      published_courses: Number(pubCourses?.cnt || 0),
+      active_batches: Number(activeBatches?.cnt || 0),
+      upcoming_batches: Number(upcomingBatchesCount?.cnt || 0),
+      total_enquiries: Number(totalEnquiries?.cnt || 0),
+      new_enquiries: Number(newEnquiries?.cnt || 0),
+      total_students: Number(totalStudents?.cnt || 0),
+      active_enrolments: Number(activeEnrolments?.cnt || 0),
+      total_revenue: String(Number(revenue?.total || 0).toFixed(2)),
+      pending_balance: String(Number(pendingBalance?.total || 0).toFixed(2)),
+      recent_enquiries: recentEnquiries || [],
+      upcoming_batch_starts: upcomingBatchStarts || [],
+      admission_stats: (admissionStats || []).map((s) => ({
+        month: s.month,
+        enrolments: Number(s.enrolments || 0),
+      })),
+      enquiry_funnel: (enquiryFunnel || []).map((f) => ({
+        lead_status: f.status,
+        count: Number(f.count || 0),
+      })),
     });
   } catch (err) {
     next(err);
